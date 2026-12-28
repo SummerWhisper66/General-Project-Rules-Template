@@ -42,6 +42,8 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 - `.claude/agents/`：规则维护、测试验证、代码审查子代理。
 - `.ai/templates/`：功能验证记录、版权声明与 Skill 模板，不会自动加载。
 - `COPYRIGHT`：本模板仓库的版权声明；目标项目应使用自己的版权所有者，模板作者不会自动成为生成项目的版权人。
+- `LICENSE`：本模板仓库许可证（Apache-2.0 + Commons Clause + 附加条件）。
+- `NOTICE`：许可证声明和版权归属说明。
 - `.cursor/rules/00-core.mdc`：Cursor 唯一入口，按需读取规则。
 - `scripts/check-rules.mjs`：本仓库自检脚本，不属于接入项目。
 - `.github/workflows/rules-check.yml`：本仓库 CI。
@@ -53,6 +55,15 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 - **自检提示超过 45 行**：拆到同主题规则文件，不要删除规则来通过检查。
 - **Cursor 没有读取某条规则**：确认 `.cursor/rules/00-core.mdc` 存在，且目标项目能读取 `.ai/rules/`；不要恢复逐规则 `.mdc` 壳。
 - **没有 Node.js 22**：安装后运行自检；不要在未执行检查时声称通过。
+
+## 许可证
+
+本仓库采用 Apache License 2.0 + Commons Clause License Condition v1.0 + 附加条件，属于 source-available，不是 OSI 认证的开源协议。完整条款见 `LICENSE`，声明见 `NOTICE`。
+
+- 允许：免费使用、修改、分发模板；在闭源和商业项目中使用；用模板开发的项目可自行选择许可证和收费。
+- 禁止：出售模板本身或修改版；以模板本身或修改版为主要交付物提供收费咨询、培训或支持。
+- 要求：保留原版权声明、`LICENSE`、Commons Clause 声明和 `NOTICE`；不得删除或篡改，不得声称模板为自己原创。
+- 生成项目不属于本许可约束对象；只有再分发模板文件本身时适用本许可。复制 `.ai/` 等模板文件到目标项目时，需保留其许可证和 `NOTICE` 声明，这不影响项目自身代码的版权和许可证选择。
 
 ## 版权
 
