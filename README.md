@@ -9,7 +9,7 @@
 
 ## 三步接入
 
-1. 复制 `.ai/`、`CLAUDE.md`、`AGENTS.md` 到目标项目根目录；使用 Cursor 时再复制 `.cursor/rules/00-core.mdc`。不要复制本仓库的 `scripts/` 与 `.github/`。
+1. 复制 `.ai/`、`CLAUDE.md`、`AGENTS.md`、`.claude/agents/` 到目标项目根目录；使用 Cursor 时再复制 `.cursor/rules/00-core.mdc`。不要复制本仓库的 `scripts/` 与 `.github/`。
 2. 填写 `.ai/rules/01-project.md` 的项目事实和 `.ai/rules/02-glossary.md` 的术语；不适用项写「不适用」，不要留空的占位符。
 3. 按目标技术栈把 `code.*` 示例转换为真实配置，并创建 `.env.example`。不要直接提交示例中的密钥或真实数据。
 
@@ -35,6 +35,7 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 ## 目录说明
 
 - `.ai/rules/`：唯一规则源，索引见 `CLAUDE.md`。
+- `.claude/agents/`：规则维护、测试验证、代码审查子代理。
 - `.ai/templates/`：功能验证记录与 Skill 模板，不会自动加载。
 - `.cursor/rules/00-core.mdc`：Cursor 唯一入口，按需读取规则。
 - `scripts/check-rules.mjs`：本仓库自检脚本，不属于接入项目。
