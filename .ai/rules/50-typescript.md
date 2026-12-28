@@ -1,7 +1,7 @@
 # 50 TypeScript / JavaScript
 
 - `strict: true` + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`；禁止 `any`（用 `unknown` + 收窄）。
-- 禁止 `as` 强断言与 `!` 非空断言绕过检查；必要时注释理由并加运行时校验（见 39）。
+- 禁止 `as` 强断言与 `!` 非空断言绕过检查；使用断言时必须注释理由并加运行时校验（见 39）。
 - 用 `type` 描述数据与联合，`interface` 描述可扩展契约；导出类型显式标注返回类型。
 - 运行时校验用 zod/valibot，schema 与类型单一来源（`z.infer`），禁止类型与校验各写一份。
 - 异步：一律 async/await；禁止裸 `.then` 链与浮动 Promise（`no-floating-promises`）；
