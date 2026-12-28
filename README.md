@@ -33,6 +33,7 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 | `code.ini` | `.editorconfig` | 编辑器格式约定 |
 | `code.jsonc` | `package.json` 的脚本片段 | 合并现有脚本，不整文件覆盖 |
 | `code.pre-commit-config.yaml` | `.pre-commit-config.yaml` | 按需调整 hook 版本 |
+| `code.ci.yml` | `.github/workflows/ci.yml` | 质量门禁（install/lint/typecheck/test/build）；按 01-project.md 调整命令，部署见规则 42 |
 
 处理完后，目标项目只保留真实配置，不应再有任何以 `code.` 开头的示例文件；本模板仓库保留这些文件作为样例。
 
