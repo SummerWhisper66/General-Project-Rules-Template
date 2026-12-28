@@ -11,7 +11,7 @@
 
 1. 复制 `.ai/`、`CLAUDE.md`、`AGENTS.md`、`.claude/agents/` 到目标项目根目录；使用 Cursor 时再复制 `.cursor/rules/00-core.mdc`。不要复制本仓库的 `scripts/` 与 `.github/`。
 2. 填写 `.ai/rules/01-project.md` 的项目事实和 `.ai/rules/02-glossary.md` 的术语；不适用项写「不适用」，不要留空的占位符。
-3. 按目标技术栈把 `code.*` 示例转换为真实配置，并创建 `.env.example`。不要直接提交示例中的密钥或真实数据。
+3. 根目录下以 `code.` 开头的文件只是配置示例，不会自动生效。按目标技术栈参考下方「配置示例怎么用」改名或合并成真实配置，并创建 `.env.example`。改完并确认生效后，删除所有以 `code.` 开头的示例文件；本模板仓库保留它们。不要直接提交示例中的密钥或真实数据。
 
 ## 自检
 
@@ -21,9 +21,11 @@ node scripts/check-rules.mjs
 
 CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准。
 
-## code.* 映射
+## 配置示例怎么用
 
-| 模板文件 | 目标位置 | 说明 |
+下面这些以 `code.` 开头的文件只是示例。请按对应关系改名或合并，确认配置生效后删除示例文件。
+
+| 示例文件 | 放到哪里 | 怎么处理 |
 | --- | --- | --- |
 | `code.eslintrc.jsonc` | 目标项目的 ESLint 配置 | 按实际 ESLint 版本调整格式 |
 | `code.gitattributes` | `.gitattributes` | 换行与二进制规则 |
@@ -31,6 +33,8 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 | `code.ini` | `.editorconfig` | 编辑器格式约定 |
 | `code.jsonc` | `package.json` 的脚本片段 | 合并现有脚本，不整文件覆盖 |
 | `code.pre-commit-config.yaml` | `.pre-commit-config.yaml` | 按需调整 hook 版本 |
+
+处理完后，目标项目只保留真实配置，不应再有任何以 `code.` 开头的示例文件；本模板仓库保留这些文件作为样例。
 
 ## 目录说明
 
@@ -40,7 +44,7 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 - `.cursor/rules/00-core.mdc`：Cursor 唯一入口，按需读取规则。
 - `scripts/check-rules.mjs`：本仓库自检脚本，不属于接入项目。
 - `.github/workflows/rules-check.yml`：本仓库 CI。
-- `code.*`：目标项目配置样例。
+- 以 `code.` 开头的文件：本模板仓库保留的配置样例；接入项目转换后删除。
 
 ## 常见问题
 
