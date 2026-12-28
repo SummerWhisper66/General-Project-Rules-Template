@@ -19,7 +19,7 @@
 node scripts/check-rules.mjs
 ```
 
-CI 在 Ubuntu 与 Windows 上运行同一命令。自检只覆盖本模板仓库的维护约束：规则编号与索引、文件名、45 行上限、模糊措辞、README 行数和 Cursor 单一入口。
+CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准。
 
 ## code.* 映射
 
@@ -31,7 +31,6 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。自检只覆盖本模板仓库
 | `code.ini` | `.editorconfig` | 编辑器格式约定 |
 | `code.jsonc` | `package.json` 的脚本片段 | 合并现有脚本，不整文件覆盖 |
 | `code.pre-commit-config.yaml` | `.pre-commit-config.yaml` | 按需调整 hook 版本 |
-| `code.txt` | 不复制 | 本仓库目录说明 |
 
 ## 目录说明
 
