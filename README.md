@@ -46,7 +46,7 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 
 - `.ai/rules/`：唯一规则源，索引见 `CLAUDE.md`。
 - `.claude/agents/`：规则维护、测试验证、代码审查子代理。
-- `.ai/templates/`：功能验证记录、版权声明与 Skill 模板，不会自动加载。
+- `.ai/templates/`：功能验证记录、开发笔记、版权声明与 Skill 模板，不会自动加载。
 - `COPYRIGHT`：本模板仓库的版权声明；目标项目应使用自己的版权所有者，模板作者不会自动成为生成项目的版权人。
 - `LICENSE`：本模板仓库许可证（Apache-2.0 + Commons Clause + 附加条件）。
 - `NOTICE`：许可证声明和版权归属说明。
