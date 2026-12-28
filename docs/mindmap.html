@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 通用项目开发规则模板 思维导图</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #f8fafc; color: #1e293b; font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+h1 { margin: 0; font-size: 22px; }
+.actions { display: flex; gap: 8px; }
+.actions button { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+.actions button:hover { background: #f1f5f9; }
+.tree { display: flex; flex-direction: column; gap: 10px; }
+.group { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; border-left: 4px solid var(--group-color); overflow: hidden; }
+.toggle { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.toggle:hover { background: #f8fafc; }
+.toggle:focus-visible { outline: 2px solid var(--group-color, #2563eb); outline-offset: -2px; }
+.group-toggle { padding: 12px 14px; font-size: 15px; font-weight: 600; }
+.rule-toggle { padding: 7px 12px; font-size: 13px; }
+.caret { flex: none; width: 14px; color: #64748b; font-size: 12px; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--group-color); opacity: 0.75; }
+.label { flex: 1; min-width: 0; }
+.children { border-top: 1px solid #eef2f7; }
+.rules { padding: 6px 8px 8px 26px; display: flex; flex-direction: column; gap: 2px; }
+.rule { margin-left: 6px; border-left: 1px dashed #cbd5e1; padding-left: 6px; }
+.rule-label { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font-size: 13px; }
+.points { margin: 0 0 4px 34px; padding: 0 0 0 14px; list-style: disc; color: #475569; font-size: 12.5px; line-height: 1.55; }
+.points li { margin: 2px 0; }
+.hint { margin: 18px 0 0; font-size: 12px; color: #64748b; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>AI 通用项目开发规则模板</h1>
+<div class="actions">
+<button type="button" id="expand-all">全部展开</button>
+<button type="button" id="collapse-all">全部收起</button>
+</div>
+</header>
+<div id="tree" class="tree"></div>
+<p class="hint">点击分组查看规则，点击规则查看要点。</p>
+</main>
+<script>
+const DATA = {"root":"AI 通用项目开发规则模板","groups":[{"name":"核心与事实","color":"#dc2626","label":"核心与事实（00-02）","rules":[{"number":"00","title":"00 核心红线（不可违反）","points":["前后端严格分离 → 11。","跨平台可运行：Win/macOS/Linux 开发，iOS/Android/桌面可用 → 12。"]},{"number":"01","title":"01 项目事实卡","points":["项目名 / 一句话目标：\u003c填写>","仓库形态：monorepo（apps/web、apps/api、packages/shared）"]},{"number":"02","title":"02 术语表（唯一命名词表）","points":["错误码前缀：\u003c按域划分，如 AUTH_ / ORDER_ / USER_>","状态枚举命名：\u003cpending / paid / cancelled>（禁止 0/1/2 裸数字）"]}]},{"name":"架构与跨端","color":"#2563eb","label":"架构与跨端（10-16）","rules":[{"number":"10","title":"10 架构与目录","points":["前端禁止 import 后端代码；后端禁止 import 前端代码。","shared 里禁止放业务实现、密钥、环境读取逻辑。"]},{"number":"11","title":"11 前后端分离（硬约束）","points":["前端产物是纯静态资源，可独立部署到任意静态服务器/CDN，不依赖后端模板引擎。","后端只返回 JSON（或文件流），禁止返回 HTML、禁止服务端渲染页面、禁止 session 页面跳转。"]},{"number":"12","title":"12 跨平台与跨设备","points":["移动优先响应式；断点统一：sm 640 / md 768 / lg 1024 / xl 1280。","触控目标 ≥ 44×44px；hover 不得是唯一交互入口；必须支持键盘操作。"]},{"number":"13","title":"13 路径与可复现","points":["绝对路径：C:\\...、/Users/...、/home/...、/tmp/...、写死盘符或用户名。","硬编码 \\ 或 / 拼接；../../../.. 越出仓库根；写死本机 IP、端口、域名。"]},{"number":"14","title":"14 环境隔离（dev / test / prod）","points":["环境标识：APP_ENV=development|test|production（可选 staging，规则同 prod）。","配置只从环境变量读取，集中在一个 config 模块用 schema 校验（zod/pydantic）；"]},{"number":"15","title":"15 配置与特性开关","points":["一切可变参数进配置：超时、重试、分页上限、限流、开关、外部 URL、日志级别。禁止散落魔法数。","配置读取只在 config 模块并做 schema 校验；业务代码只接收注入的配置对象。"]},{"number":"16","title":"16 无障碍与可用性（跨端底线，配合 12）","points":["语义优先：用 button/a/input/nav/main，禁止用 div 模拟可点击元素。","键盘：所有交互可 Tab 到达，Tab 顺序与视觉顺序一致，focus 可见；弹窗必须焦点陷阱 + Esc 关闭 + 关闭后归还焦点。"]}]},{"name":"接口与应用","color":"#0891b2","label":"接口与应用（20-29）","rules":[{"number":"20","title":"20 接口契约","points":["唯一来源：docs/api/openapi.yaml + packages/shared 类型。先改契约，再改实现，二者不得漂移。","风格：REST，/api/v1/资源复数，路径 kebab-case，JSON 字段 camelCase（DB snake_case 由映射层转换）。"]},{"number":"21","title":"21 前端","points":["目录按功能切分：features/\u003c域>/{components,hooks,api} + shared/ui + lib；禁止巨型页面文件。","请求只走 lib/api（统一 baseURL、超时、鉴权、错误归一、重试）；组件内禁止裸 fetch/axios。"]},{"number":"22","title":"22 后端","points":["分层见 10：controller 只做校验与序列化，业务在 service，数据访问在 repository。","统一异常处理中间件 → 统一错误响应；禁止空 catch、禁止吞异常、禁止用异常做正常流程。"]},{"number":"23","title":"23 数据库","points":["结构变更只能通过迁移工具（Prisma/Drizzle/Alembic/Flyway）；迁移文件入库、只增不改、必须可回滚。","禁止手工改线上表结构；禁止应用启动时自动建表/改表（sync/autoMigrate 生产禁用）。"]},{"number":"24","title":"24 性能预算（可量化，超标即 bug）","points":["首屏 JS ≤200KB gzip，单路由增量 ≤80KB；首屏图片 ≤300KB。","LCP \u003c2.5s，CLS \u003c0.1，INP \u003c200ms；超标必须给出优化或书面豁免。"]},{"number":"25","title":"25 缓存","points":["缓存必须声明：key 规范 / TTL / 失效触发点 / 一致性要求。无失效方案的缓存禁止上线。","key 规范：\u003capp>:\u003cenv>:\u003cdomain>:\u003cid>:\u003cversion>；含环境前缀，禁止跨环境共享。"]},{"number":"26","title":"26 异步任务 / 事件 / 定时","points":["触发条件：耗时 >2s、可延后、需重试、外部依赖不稳定 → 走队列，禁止阻塞请求。","任务必须幂等：以业务唯一键去重，重复投递不产生重复副作用。"]},{"number":"27","title":"27 文件与存储","points":["业务文件一律放对象存储（S3 兼容），禁止存本地磁盘/容器内路径（多实例与重启会丢）。","存储 key：\u003cenv>/\u003cdomain>/\u003cyyyy>/\u003cmm>/\u003cuuid>.\u003cext>；禁止用原始文件名做路径。"]},{"number":"28","title":"28 第三方集成与韧性","points":["每个外部依赖必须有：超时、重试上限、熔断/降级、错误映射、可观测指标。","所有第三方 SDK 调用集中在 integrations/\u003cprovider> 适配层，业务只依赖自定义接口，便于替换与 mock。"]},{"number":"29","title":"29 交互状态与弱网韧性（四态基础见 21）","points":["每个异步界面必须覆盖：加载 / 空 / 错误 / 无权限 / 部分失败 / 离线，六态缺一视为未完成。","错误提示三要素：发生了什么 + 用户能做什么 + 可重试入口；禁止只显示「请求失败」。"]}]},{"name":"代码规范","color":"#7c3aed","label":"代码规范（30-39）","rules":[{"number":"30","title":"30 代码规范总纲","points":["格式交给工具（Prettier / Ruff / gofmt），不手工争论排版；lint 0 error，CI 强制。","可读性 >  clever：禁止炫技写法、隐式副作用、过度抽象。"]},{"number":"31","title":"31 安全","points":["密钥/令牌/连接串只来自环境变量或密钥服务；禁止入库、入日志、入前端、入截图、入示例代码。","提交前扫描：.env、私钥、证书、真实数据、内部 URL 不得进仓库；提供 gitleaks/pre-commit 检查。"]},{"number":"32","title":"32 测试","points":["分层：单元（纯逻辑，快、无 IO）→ 集成（API + 真实测试库）→ E2E（关键用户旅程，少量）。","命名：*.test.*（单元/集成）、*.e2e.*；测试文件与被测文件同域放置或 tests/ 镜像结构。"]},{"number":"33","title":"33 日志与可观测","points":["用结构化日志（JSON），字段固定：time, level, env, service, traceId, userId?, msg, context。","级别语义：error 需人介入 / warn 异常但可继续 / info 关键业务事件 / debug 仅开发。"]},{"number":"34","title":"34 时间 / 编码 / 文案","points":["存储与传输一律 UTC（ISO8601，见 20）；仅在展示层转用户时区，禁止服务端按本地时区计算。","禁止用 new Date() 散落取当前时间：统一 clock.now() 便于测试与冻结。"]},{"number":"35","title":"35 命名","points":["术语先查 02，禁止自造同义词；禁止拼音、无意义缩写（data2、tmpFn、flag1）。","大小写：文件 kebab-case（组件文件按框架惯例 PascalCase）；类/类型 PascalCase；"]},{"number":"36","title":"36 注释与文档字符串","points":["注释写「为什么」，不写「做了什么」；代码能表达的信息禁止重复注释。","必须注释的场景：非直觉算法、业务规则来源（法规/需求编号）、边界与兼容 hack、"]},{"number":"37","title":"37 错误处理","points":["分类：可预期业务错误（用返回值/领域错误类型）vs 意外故障（抛异常）。禁止用异常做正常控制流。","自定义错误基类携带：code（稳定枚举）、httpStatus、message（可读）、cause（原始错误）、"]},{"number":"38","title":"38 结构与复杂度","points":["函数：单一职责，上限 ≤50 行、参数 ≤4（多则用对象）、嵌套 ≤3 层、圈复杂度 ≤10；超出必须拆分或在 PR 说明豁免理由。","用早返回与卫语句消除嵌套；用查表/映射替代长 switch；用多态替代类型分支散落。"]},{"number":"39","title":"39 类型与数据建模","points":["边界必须校验：HTTP 入参、环境变量、外部响应、存储读取 → schema 校验后转成内部类型。","内部信任类型，边界不信任输入；禁止把 any/dict 一路透传进业务核心。"]}]},{"name":"流程与运维","color":"#d97706","label":"流程与运维（40-47）","rules":[{"number":"40","title":"40 Git 与协作","points":["分支：main（可发布）← feat/\u003c简述> / fix/\u003c简述> / chore/\u003c简述>；禁止直推 main。","提交信息 Conventional Commits：feat(api): add order export；类型 feat/fix/refactor/docs/test/chore/perf/build。"]},{"number":"41","title":"41 依赖管理","points":["引入新依赖前必须说明：解决什么问题 / 为何不能自写 / 体积与维护状况 / 许可证；等确认后再装。","优先标准库与已有依赖；小于 20 行的工具函数自己写，禁止「微依赖」。"]},{"number":"42","title":"42 CI 与发布","points":["CI 必过门禁：install（冻结 lockfile）→ lint → typecheck → test → build；任一失败禁止合并。","若设性能预算，CI 必过门禁纳入预算检查（如 size-limit / Lighthouse CI），超标阻断。"]},{"number":"43","title":"43 文档","points":["README.md 必备且 ≤120 行：项目简介 / 环境要求 / 三步启动 / 常用命令 / 目录说明 / 故障排查。","COPYRIGHT：项目根目录必备，填写实际年份和版权所有者；模板见 .ai/templates/copyright.txt。"]},{"number":"44","title":"44 运维 / 备份 / 事故","points":["备份：数据库每日自动备份 + 迁移前快照；必须定期做一次「真实恢复演练」，未验证的备份等于没有备份。","明确 RPO/RTO 目标并写入 01；恢复步骤必须是脚本或逐条可执行文档，禁止口口相传。"]},{"number":"45","title":"45 评审清单（PR 自检 / AI 交付前逐条核对）","points":["[ ] 需求逐条对齐，无遗漏无越界改动","[ ] 边界：空值 / 空列表 / 超长 / 并发 / 重复提交 / 时区"]},{"number":"46","title":"46 技术债与重构","points":["债务必须显式登记：docs/tech-debt.md 一行一条（位置 / 问题 / 影响 / 触发清理条件 / 负责人）。","临时代码必须带标记：// TODO(#issue): 原因 + 清理条件；无 issue 的 TODO 禁止合并。"]},{"number":"47","title":"47 数据治理与隐私合规","points":["数据分级：公开 / 内部 / 个人敏感（PII）/ 凭证；分级决定存储、日志、导出与访问策略。","最小化收集：无明确用途不采集；PII 字段必须在文档中登记用途与保留期。"]}]},{"name":"语言专项","color":"#059669","label":"语言专项（50-52）","rules":[{"number":"50","title":"50 TypeScript / JavaScript","points":["strict: true + noUncheckedIndexedAccess + exactOptionalPropertyTypes；禁止 any（用 unknown + 收窄）。","禁止 as 强断言与 ! 非空断言绕过检查；使用断言时必须注释理由并加运行时校验。"]},{"number":"51","title":"51 Python","points":["目标版本写入 01 与 .python-version；全量类型注解（公共函数必须），mypy/pyright 进 CI。","工具链：ruff（lint + format）+ pytest；依赖与环境用 uv/poetry 锁定，禁止裸 pip install 到全局。"]},{"number":"52","title":"52 其他语言规则模板（复制后改名，如 53-go.md / 54-java.md）","points":["版本与工具链（编译器 / 格式化 / lint / 测试 / 包管理，全部进 CI）","类型与空值策略（可选值、零值、断言限制）"]}]},{"name":"AI 协作","color":"#db2777","label":"AI 协作（90-93）","rules":[{"number":"90","title":"90 AI 协作方式（最高优先级）","points":["读常驻规则 + 相关代码，再动手；不臆造文件与 API。","任务 >3 步或跨 3 个以上文件：先输出「计划 + 影响文件清单 + 风险」，等确认。"]},{"number":"91","title":"91 上下文与长任务管理","points":["检索优先于通读：用 grep/glob 定位符号与调用点，禁止整目录读文件、禁止读 lockfile/构建产物/大二进制。","大文件（>500 行）只读相关区段；改动前确认上下文完整，禁止基于截断内容猜测实现。"]},{"number":"92","title":"92 规则自身的维护","points":["唯一事实来源 .ai/rules/；入口与适配器只放指针，禁止复制正文（发现重复立即改为「见 XX」）。","单文件 ≤45 行；超出就按主题拆分，禁止把新内容塞进不相关文件。"]},{"number":"93","title":"93 Skills","points":["Skill 只承载可重复的工作流或领域知识；一次性任务和通用规则（.ai/rules/）不得写成 Skill。","项目 Skill 存放在 .claude/skills/\u003cname>/SKILL.md，每个目录一个 Skill；模板见 .ai/templates/skill/SKILL.md。"]}]}]};
+const tree = document.getElementById('tree');
+const carets = [];
+
+function makeToggle(className, label, color) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'toggle ' + className;
+  const caret = document.createElement('span');
+  caret.className = 'caret';
+  caret.textContent = '▸';
+  btn.append(caret);
+  if (className === 'group-toggle') {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    btn.append(dot);
+  }
+  const text = document.createElement('span');
+  text.className = 'label';
+  text.textContent = label;
+  btn.append(text);
+  btn.setAttribute('aria-expanded', 'false');
+  if (color) btn.style.setProperty('--group-color', color);
+  carets.push({ btn, caret });
+  return { btn, caret };
+}
+
+function bindToggle(btn, caret, panel) {
+  btn.addEventListener('click', () => {
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!expanded));
+    caret.textContent = expanded ? '▸' : '▾';
+    panel.hidden = expanded;
+  });
+}
+
+for (const group of DATA.groups) {
+  const section = document.createElement('section');
+  section.className = 'group';
+  section.style.setProperty('--group-color', group.color);
+
+  const { btn: groupBtn, caret: groupCaret } = makeToggle('group-toggle', group.label, group.color);
+  const rulesPanel = document.createElement('div');
+  rulesPanel.className = 'children rules';
+  rulesPanel.hidden = true;
+  bindToggle(groupBtn, groupCaret, rulesPanel);
+
+  for (const rule of group.rules) {
+    const row = document.createElement('div');
+    row.className = 'rule';
+
+    if (rule.points.length > 0) {
+      const { btn: ruleBtn, caret: ruleCaret } = makeToggle('rule-toggle', rule.title, group.color);
+      const points = document.createElement('ul');
+      points.className = 'points';
+      points.hidden = true;
+      for (const point of rule.points) {
+        const li = document.createElement('li');
+        li.textContent = point;
+        points.append(li);
+      }
+      bindToggle(ruleBtn, ruleCaret, points);
+      row.append(ruleBtn, points);
+    } else {
+      const label = document.createElement('div');
+      label.className = 'rule-label';
+      label.textContent = rule.title;
+      row.append(label);
+    }
+    rulesPanel.append(row);
+  }
+
+  section.append(groupBtn, rulesPanel);
+  tree.append(section);
+}
+
+const panels = [...tree.querySelectorAll('.children, .points')];
+const toggles = [...tree.querySelectorAll('.toggle')];
+
+function setAll(expanded) {
+  for (const panel of panels) panel.hidden = !expanded;
+  for (const { btn, caret } of carets) {
+    btn.setAttribute('aria-expanded', String(expanded));
+    caret.textContent = expanded ? '▾' : '▸';
+  }
+}
+
+document.getElementById('expand-all').addEventListener('click', () => setAll(true));
+document.getElementById('collapse-all').addEventListener('click', () => setAll(false));
+</script>
+</body>
+</html>

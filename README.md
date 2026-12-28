@@ -2,6 +2,10 @@
 
 一套与语言、框架无关的项目规则，供 AI 助手和开发者共同遵守。规则正文只在 `.ai/rules/` 维护，入口文件只做索引和按需读取。
 
+![规则模板思维导图](docs/mindmap.svg)
+
+交互版（点击分组展开规则、点击规则展开要点）：用浏览器打开 [docs/mindmap.html](docs/mindmap.html)。
+
 ## 环境要求
 
 - 复制模板到目标项目不需要额外运行时。
@@ -9,7 +13,7 @@
 
 ## 三步接入
 
-1. 复制 `.ai/`、`CLAUDE.md`、`AGENTS.md`、`.claude/agents/` 到目标项目根目录；使用 Cursor 时再复制 `.cursor/rules/00-core.mdc`。不要复制本仓库的 `scripts/` 与自检用的 `.github/workflows/rules-check.yml`；`code.ci.yml` 是示例文件，按步骤 3 与下方配置示例表放到目标项目的 `.github/workflows/ci.yml`。
+1. 复制 `.ai/`、`CLAUDE.md`、`AGENTS.md`、`.claude/agents/` 到目标项目根目录；使用 Cursor 时再复制 `.cursor/rules/00-core.mdc`。不要复制本仓库的 `scripts/`、`docs/` 与自检用的 `.github/workflows/rules-check.yml`；`code.ci.yml` 是示例文件，按步骤 3 与下方配置示例表放到目标项目的 `.github/workflows/ci.yml`。
 2. 填写 `.ai/rules/01-project.md` 的项目事实和 `.ai/rules/02-glossary.md` 的术语；不适用项写「不适用」，不要留空的占位符。按 `.ai/templates/copyright.txt` 创建目标项目的 `COPYRIGHT`，填入实际年份和版权所有者；不要复制模板仓库根目录的 `COPYRIGHT`。
 3. 根目录下以 `code.` 开头的文件只是配置示例，不会自动生效。按目标技术栈参考下方「配置示例怎么用」改名或合并成真实配置，并创建 `.env.example`。改完并确认生效后，删除所有以 `code.` 开头的示例文件；本模板仓库保留它们。不要直接提交示例中的密钥或真实数据。
 
@@ -52,6 +56,9 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 - `NOTICE`：许可证声明和版权归属说明。
 - `.cursor/rules/00-core.mdc`：Cursor 唯一入口，按需读取规则。
 - `scripts/check-rules.mjs`：本仓库自检脚本，不属于接入项目。
+- `scripts/gen-mindmap.mjs`：思维导图生成脚本，规则变更后运行 `node scripts/gen-mindmap.mjs` 更新，不属于接入项目。
+- `docs/mindmap.svg`：规则模板思维导图静态版（仅 7 个分组），由 `scripts/gen-mindmap.mjs` 生成。
+- `docs/mindmap.html`：规则模板思维导图交互版（点击展开规则与要点），同样由 `scripts/gen-mindmap.mjs` 生成。
 - `.github/workflows/rules-check.yml`：本仓库 CI。
 - 以 `code.` 开头的文件：本模板仓库保留的配置样例；接入项目转换后删除。
 
