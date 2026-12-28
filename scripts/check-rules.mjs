@@ -1,5 +1,6 @@
+import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -7,6 +8,13 @@ const errors = [];
 const rulesDir = join(root, '.ai', 'rules');
 const cursorDir = join(root, '.cursor', 'rules');
 const vaguePattern = /尽量|优雅(?!关闭)|合理|建议|必要时|适当|酌情/g;
+const ruleNumbers = new Set();
+const docFiles = [
+  join(root, 'README.md'),
+  join(root, 'CLAUDE.md'),
+  join(root, 'AGENTS.md'),
+  join(root, '.cursor', 'rules', '00-core.mdc'),
+];
 
 function splitLines(text) {
   const normalized = text.replace(/\r\n/g, '\n');
@@ -38,6 +46,7 @@ async function checkRules() {
     }
 
     const number = match[1];
+    ruleNumbers.add(number);
     if (seenNumbers.has(number)) {
       errors.push(`${relativePath}: 编号 ${number} 与 ${seenNumbers.get(number)} 重复`);
     } else {
@@ -67,15 +76,70 @@ async function checkRules() {
 }
 
 async function checkReadme() {
+  let lines;
   try {
-    const lines = await readLines(join(root, 'README.md'));
-    if (lines.length > 120) {
-      errors.push(`README.md: ${lines.length} 行，超过 120 行上限`);
-    }
-    return lines.length;
+    lines = await readLines(join(root, 'README.md'));
   } catch {
     errors.push('README.md: 文件不存在');
     return 0;
+  }
+
+  if (lines.length > 120) {
+    errors.push(`README.md: ${lines.length} 行，超过 120 行上限`);
+  }
+
+  const readme = lines.join('\n');
+  const entries = await readdir(root, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.startsWith('code.')) continue;
+    if (!readme.includes(entry.name)) {
+      errors.push(`README.md: 配置示例未列出 ${entry.name}，请在「配置示例怎么用」表格补一行`);
+    }
+  }
+
+  return lines.length;
+}
+
+async function checkRuleRefs() {
+  const entries = await readdir(rulesDir, { withFileTypes: true });
+  const ruleFiles = entries.filter((entry) => entry.isFile() && entry.name.endsWith('.md'));
+  for (const entry of ruleFiles) {
+    const relativePath = `.ai/rules/${entry.name}`;
+    const lines = await readLines(join(rulesDir, entry.name));
+    lines.forEach((line, index) => {
+      for (const match of line.matchAll(/见\s*([0-9]{2}(?:[、/][0-9]{2})*)/g)) {
+        for (const number of match[1].match(/[0-9]{2}/g)) {
+          if (!ruleNumbers.has(number)) {
+            errors.push(`${relativePath}:${index + 1}: 规则引用的编号 ${number} 不存在，请检查「见 ${match[1]}」`);
+          }
+        }
+      }
+    });
+  }
+}
+
+async function checkAiPaths() {
+  const entries = await readdir(rulesDir, { withFileTypes: true });
+  const ruleFiles = entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+    .map((entry) => join(rulesDir, entry.name));
+  for (const file of [...ruleFiles, ...docFiles]) {
+    let text;
+    try {
+      text = await readFile(file, 'utf8');
+    } catch {
+      continue;
+    }
+    const relativePath = relative(root, file).replaceAll('\\', '/');
+    splitLines(text).forEach((line, index) => {
+      for (const match of line.matchAll(/\.ai\/[A-Za-z0-9_./-]+/g)) {
+        const ref = match[0].replace(/[.,。；;：:]+$/, '');
+        if (ref.includes('<') || ref.includes('*')) continue;
+        if (!existsSync(join(root, ref))) {
+          errors.push(`${relativePath}:${index + 1}: 引用的路径 ${ref} 不存在，请修正或补上该文件`);
+        }
+      }
+    });
   }
 }
 
@@ -101,6 +165,8 @@ async function checkCursorEntry() {
 
 const ruleCount = await checkRules();
 const readmeLines = await checkReadme();
+await checkRuleRefs();
+await checkAiPaths();
 await checkCursorEntry();
 
 if (errors.length > 0) {

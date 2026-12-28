@@ -1,4 +1,4 @@
-# AI 开发规则模板
+# AI 通用 项目开发 规则模板
 
 一套与语言、框架无关的项目规则，供 AI 助手和开发者共同遵守。规则正文只在 `.ai/rules/` 维护，入口文件只做索引和按需读取。
 
@@ -9,7 +9,7 @@
 
 ## 三步接入
 
-1. 复制 `.ai/`、`CLAUDE.md`、`AGENTS.md`、`.claude/agents/` 到目标项目根目录；使用 Cursor 时再复制 `.cursor/rules/00-core.mdc`。不要复制本仓库的 `scripts/` 与 `.github/`。
+1. 复制 `.ai/`、`CLAUDE.md`、`AGENTS.md`、`.claude/agents/` 到目标项目根目录；使用 Cursor 时再复制 `.cursor/rules/00-core.mdc`。不要复制本仓库的 `scripts/` 与自检用的 `.github/workflows/rules-check.yml`；`code.ci.yml` 是示例文件，按步骤 3 与下方配置示例表放到目标项目的 `.github/workflows/ci.yml`。
 2. 填写 `.ai/rules/01-project.md` 的项目事实和 `.ai/rules/02-glossary.md` 的术语；不适用项写「不适用」，不要留空的占位符。按 `.ai/templates/copyright.txt` 创建目标项目的 `COPYRIGHT`，填入实际年份和版权所有者；不要复制模板仓库根目录的 `COPYRIGHT`。
 3. 根目录下以 `code.` 开头的文件只是配置示例，不会自动生效。按目标技术栈参考下方「配置示例怎么用」改名或合并成真实配置，并创建 `.env.example`。改完并确认生效后，删除所有以 `code.` 开头的示例文件；本模板仓库保留它们。不要直接提交示例中的密钥或真实数据。
 
@@ -20,6 +20,11 @@ node scripts/check-rules.mjs
 ```
 
 CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准。
+
+## 规则与执行方式
+
+- 结构检查项（规则文件命名、编号索引、行数、模糊词、引用与示例覆盖等）以 `scripts/check-rules.mjs` 为准，CI 阻断。
+- 其余业务规则（类型、测试、安全、契约等）在接入目标项目后由其 lint / typecheck / CI 与 45 评审执行。
 
 ## 配置示例怎么用
 

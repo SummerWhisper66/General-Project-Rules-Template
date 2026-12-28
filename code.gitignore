@@ -1,5 +1,5 @@
 # .gitignore（关键项）
 node_modules/ dist/ build/ .next/ .venv/ __pycache__/
 .env .env.* !.env.example
-.data/ tmp/ coverage/ *.log
+.data/ tmp/ coverage/ *.log docs/handoff.md
 .DS_Store Thumbs.db

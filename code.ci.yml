@@ -1,7 +1,7 @@
 # CI 配置示例：复制为 .github/workflows/ci.yml 并删除本示例文件。
 # 本示例只含质量门禁，部署、回滚与发布验证见规则 42。
 # Python 项目：移除 pnpm/Node 步骤，改用 actions/setup-python@v5（python-version 3.12）
-# + pip install -r requirements.txt + ruff check . + pytest 等命令，矩阵与权限保持不变。
+# + uv sync --frozen + uv run ruff check . + uv run pytest（依赖用 uv 锁定，见规则 51），矩阵与权限保持不变。
 name: CI
 
 on:
