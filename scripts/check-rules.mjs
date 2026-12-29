@@ -55,12 +55,12 @@ async function checkRules() {
 
     const numberPattern = new RegExp(`(^|[^0-9])${number}([^0-9]|$)`);
     if (!numberPattern.test(claude)) {
-      errors.push(`${relativePath}: 编号 ${number} 未出现在 CLAUDE.md 的规则索引中`);
+      errors.push(`${relativePath}: 编号 ${number} 未出现在 CLAUDE.md 的规则索引中，请在 CLAUDE.md 的按需索引补上编号后重新运行自检`);
     }
 
     const lines = await readLines(join(rulesDir, name));
     if (lines.length > 45) {
-      errors.push(`${relativePath}: ${lines.length} 行，超过 45 行上限`);
+      errors.push(`${relativePath}: ${lines.length} 行，超过 45 行上限，请拆到同主题规则文件，不要删除规则来通过检查`);
     }
 
     if (name === '92-rules-maintenance.md') continue;

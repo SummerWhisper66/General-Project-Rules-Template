@@ -1,27 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="454" height="314" viewBox="0 0 454 314" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="474" height="302" viewBox="0 0 474 302" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif">
 <title>AI 通用项目开发规则模板 思维导图</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<path d="M 214 157 C 232 157, 232 37, 250 37" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-opacity="0.6"/>
-<rect x="250" y="24" width="180" height="26" rx="8" fill="#dc2626"/>
-<text x="262" y="37" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">核心与事实（00-02）</text>
-<path d="M 214 157 C 232 157, 232 77, 250 77" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-opacity="0.6"/>
-<rect x="250" y="64" width="180" height="26" rx="8" fill="#2563eb"/>
-<text x="262" y="77" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">架构与跨端（10-16）</text>
-<path d="M 214 157 C 232 157, 232 117, 250 117" fill="none" stroke="#0891b2" stroke-width="1.5" stroke-opacity="0.6"/>
-<rect x="250" y="104" width="180" height="26" rx="8" fill="#0891b2"/>
-<text x="262" y="117" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">接口与应用（20-29）</text>
-<path d="M 214 157 C 232 157, 232 157, 250 157" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-opacity="0.6"/>
-<rect x="250" y="144" width="180" height="26" rx="8" fill="#7c3aed"/>
-<text x="262" y="157" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">代码规范（30-39）</text>
-<path d="M 214 157 C 232 157, 232 197, 250 197" fill="none" stroke="#d97706" stroke-width="1.5" stroke-opacity="0.6"/>
-<rect x="250" y="184" width="180" height="26" rx="8" fill="#d97706"/>
-<text x="262" y="197" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">流程与运维（40-47）</text>
-<path d="M 214 157 C 232 157, 232 237, 250 237" fill="none" stroke="#059669" stroke-width="1.5" stroke-opacity="0.6"/>
-<rect x="250" y="224" width="180" height="26" rx="8" fill="#059669"/>
-<text x="262" y="237" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">语言专项（50-52）</text>
-<path d="M 214 157 C 232 157, 232 277, 250 277" fill="none" stroke="#db2777" stroke-width="1.5" stroke-opacity="0.6"/>
-<rect x="250" y="264" width="180" height="26" rx="8" fill="#db2777"/>
-<text x="262" y="277" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">AI 协作（90-93）</text>
-<rect x="24" y="144" width="190" height="26" rx="8" fill="#1f2937"/>
-<text x="119" y="157" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="#ffffff">AI 通用项目开发规则模板</text>
+<path d="M 214 151 C 232 151, 232 37, 250 37" fill="none" stroke="#475569" stroke-width="1.5" stroke-opacity="0.6"/>
+<rect x="250" y="24" width="200" height="26" rx="8" fill="#475569"/>
+<text x="262" y="37" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">规则（.ai/rules）</text>
+<path d="M 214 151 C 232 151, 232 75, 250 75" fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-opacity="0.6"/>
+<rect x="250" y="62" width="200" height="26" rx="8" fill="#0ea5e9"/>
+<text x="262" y="75" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">模板（.ai/templates）</text>
+<path d="M 214 151 C 232 151, 232 113, 250 113" fill="none" stroke="#f97316" stroke-width="1.5" stroke-opacity="0.6"/>
+<rect x="250" y="100" width="200" height="26" rx="8" fill="#f97316"/>
+<text x="262" y="113" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">子代理（.claude/agents）</text>
+<path d="M 214 151 C 232 151, 232 151, 250 151" fill="none" stroke="#8b5cf6" stroke-width="1.5" stroke-opacity="0.6"/>
+<rect x="250" y="138" width="200" height="26" rx="8" fill="#8b5cf6"/>
+<text x="262" y="151" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">配置示例（code.*）</text>
+<path d="M 214 151 C 232 151, 232 189, 250 189" fill="none" stroke="#10b981" stroke-width="1.5" stroke-opacity="0.6"/>
+<rect x="250" y="176" width="200" height="26" rx="8" fill="#10b981"/>
+<text x="262" y="189" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">工具与 CI（scripts 等）</text>
+<path d="M 214 151 C 232 151, 232 227, 250 227" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-opacity="0.6"/>
+<rect x="250" y="214" width="200" height="26" rx="8" fill="#6366f1"/>
+<text x="262" y="227" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">入口文档（CLAUDE 等）</text>
+<path d="M 214 151 C 232 151, 232 265, 250 265" fill="none" stroke="#64748b" stroke-width="1.5" stroke-opacity="0.6"/>
+<rect x="250" y="252" width="200" height="26" rx="8" fill="#64748b"/>
+<text x="262" y="265" dominant-baseline="central" font-size="12" font-weight="600" fill="#ffffff">许可证与版权（LICENSE 等）</text>
+<rect x="24" y="138" width="190" height="26" rx="8" fill="#1f2937"/>
+<text x="119" y="151" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="#ffffff">AI 通用项目开发规则模板</text>
 </svg>

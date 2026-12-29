@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,13 +19,30 @@ const GROUPS = [
   { name: 'AI 协作', color: '#db2777', max: 99 },
 ];
 
+const ASSET_GROUPS = [
+  { key: 'templates', name: '模板（.ai/templates）', hint: '接入项目后按需复制或参照填写，不会自动加载', color: '#0ea5e9' },
+  { key: 'agents', name: '子代理（.claude/agents）', hint: 'AI 助手自动调用的规则维护、测试验证、代码审查子代理', color: '#f97316' },
+  { key: 'configs', name: '配置示例（code.*）', hint: '接入目标项目时改名或合并为真实配置，生效后删除示例', color: '#8b5cf6' },
+  { key: 'tools', name: '工具与 CI（scripts 等）', hint: '本仓库自检、导图生成与 CI，不复制到目标项目', color: '#10b981' },
+  { key: 'entries', name: '入口文档（CLAUDE 等）', hint: '规则索引与按需读取入口，供 AI 助手和 Cursor 使用', color: '#6366f1' },
+  { key: 'license', name: '许可证与版权（LICENSE 等）', hint: '模板库自身的许可与归属声明', color: '#64748b' },
+];
+
+const STATIC_DESC = {
+  'copyright.txt': '版权声明模板（年份 + 版权所有者）',
+  'skill/SKILL.md': '项目 Skill 模板，复制到 .claude/skills/<name>/SKILL.md',
+  'README.md': '模板说明、三步接入与配置示例清单',
+  'CLAUDE.md': '规则索引与常驻规则入口',
+  'AGENTS.md': 'Agent 入口，指向 CLAUDE.md',
+};
+
 const ROOT_LABEL = 'AI 通用项目开发规则模板';
 
 const SVG = {
   root: { x: 24, w: 190, fs: 14 },
-  group: { x: 250, w: 180, fs: 12 },
+  group: { x: 250, w: 200, fs: 12 },
   nodeH: 26,
-  gap: 14,
+  gap: 12,
   pad: 24,
 };
 
@@ -65,31 +83,136 @@ function parseRule(name, text) {
   return { name, title, points };
 }
 
-function buildData(rules) {
+function parseReadme(text) {
+  const dirDesc = new Map();
+  const codeTable = new Map();
+  for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
+    let match = /^- `([^`]+)`：(.+)$/.exec(line);
+    if (match) dirDesc.set(match[1], match[2].replace(/。$/, ''));
+    match = /^\|\s*`(code\.[^`]+)`\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*$/.exec(line);
+    if (match) codeTable.set(match[1], `${match[2]}：${match[3]}`);
+  }
+  return { dirDesc, codeTable };
+}
+
+async function walk(dir, prefix = '', out = []) {
+  let entries;
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) await walk(join(dir, entry.name), rel, out);
+    else out.push(rel);
+  }
+  return out;
+}
+
+function mdSummary(text) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const title = (lines.find((line) => line.startsWith('# ')) || '').replace(/^#\s*/, '').trim();
+  const quote = (lines.find((line) => line.startsWith('>')) || '').replace(/^>\s*/, '').trim();
+  const firstSentence = quote.split('。')[0];
+  return [title, firstSentence].filter(Boolean).join('：');
+}
+
+function parseAgent(text) {
+  const fm = /^---\n([\s\S]*?)\n---/.exec(text.replace(/\r\n/g, '\n'));
+  if (!fm) return { name: '', description: '' };
+  const name = (/^name:\s*(.+)$/m.exec(fm[1]) || [])[1] || '';
+  const description = (/^description:\s*(.+)$/m.exec(fm[1]) || [])[1] || '';
+  return { name: name.trim(), description: description.trim() };
+}
+
+function buildRuleGroups(rules) {
   const groups = new Map();
   for (const rule of rules) {
     const number = Number.parseInt(rule.name.slice(0, 2), 10);
     const def = GROUPS.find((g) => number <= g.max);
     if (!groups.has(def.name)) {
-      groups.set(def.name, { name: def.name, color: def.color, numbers: [], rules: [] });
+      groups.set(def.name, { kind: 'rules', name: def.name, color: def.color, numbers: [], rules: [] });
     }
     const group = groups.get(def.name);
     group.numbers.push(rule.name.slice(0, 2));
     group.rules.push({ number: rule.name.slice(0, 2), title: rule.title, points: rule.points });
   }
-  return {
-    root: ROOT_LABEL,
-    groups: [...groups.values()].map((group) => {
-      const numbers = group.numbers.sort();
-      const range = numbers.length > 1 ? `${numbers[0]}-${numbers.at(-1)}` : numbers[0];
-      return {
-        name: group.name,
-        color: group.color,
-        label: `${group.name}（${range}）`,
-        rules: group.rules,
-      };
-    }),
+  return [...groups.values()].map((group) => {
+    const numbers = group.numbers.sort();
+    const range = numbers.length > 1 ? `${numbers[0]}-${numbers.at(-1)}` : numbers[0];
+    group.label = `${group.name}（${range}）`;
+    delete group.numbers;
+    return group;
+  });
+}
+
+async function buildAssetGroups(readme) {
+  const { dirDesc, codeTable } = readme;
+  const read = async (rel) => {
+    try {
+      return await readFile(join(root, rel), 'utf8');
+    } catch {
+      return '';
+    }
   };
+  const descOf = (rel, fallback = '') => STATIC_DESC[rel] ?? dirDesc.get(rel) ?? fallback;
+
+  const templateFiles = await walk(join(root, '.ai', 'templates'));
+  const templates = [];
+  for (const rel of templateFiles) {
+    let desc = STATIC_DESC[rel];
+    if (!desc && rel.endsWith('.md')) {
+      desc = mdSummary(await read(join('.ai', 'templates', rel)));
+    }
+    templates.push({ name: rel, desc: desc || '' });
+  }
+
+  const agents = [];
+  try {
+    const agentFiles = (await readdir(join(root, '.claude', 'agents'))).filter((n) => n.endsWith('.md')).sort();
+    for (const file of agentFiles) {
+      const info = parseAgent(await read(join('.claude', 'agents', file)));
+      agents.push({ name: info.name || file.replace(/\.md$/, ''), desc: info.description });
+    }
+  } catch {
+    /* 无子代理目录时忽略 */
+  }
+
+  const configs = [];
+  for (const name of (await readdir(root)).filter((n) => n.startsWith('code.')).sort()) {
+    configs.push({ name, desc: codeTable.get(name) || '' });
+  }
+
+  const tools = [];
+  for (const name of (await readdir(join(root, 'scripts'))).sort()) {
+    const rel = `scripts/${name}`;
+    tools.push({ name: rel, desc: descOf(rel) });
+  }
+  for (const rel of ['.github/workflows/rules-check.yml', 'docs/mindmap.svg', 'docs/mindmap.html']) {
+    if (existsSync(join(root, rel))) tools.push({ name: rel, desc: descOf(rel) });
+  }
+
+  const entries = [];
+  for (const rel of ['README.md', 'CLAUDE.md', 'AGENTS.md', '.cursor/rules/00-core.mdc']) {
+    if (existsSync(join(root, rel))) entries.push({ name: rel, desc: descOf(rel) });
+  }
+
+  const license = [];
+  for (const rel of ['LICENSE', 'NOTICE', 'COPYRIGHT']) {
+    if (existsSync(join(root, rel))) license.push({ name: rel, desc: descOf(rel) });
+  }
+
+  const items = { templates, agents, configs, tools, entries, license };
+  return ASSET_GROUPS.map((def) => ({
+    kind: 'assets',
+    name: def.name,
+    label: def.name,
+    hint: def.hint,
+    color: def.color,
+    items: items[def.key],
+  }));
 }
 
 function renderSvg(data) {
@@ -151,7 +274,10 @@ h1 { margin: 0; font-size: 22px; }
 .toggle { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .toggle:hover { background: #f8fafc; }
 .toggle:focus-visible { outline: 2px solid var(--group-color, #2563eb); outline-offset: -2px; }
-.group-toggle { padding: 12px 14px; font-size: 15px; font-weight: 600; }
+.group-toggle { padding: 11px 14px; }
+.group-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; text-align: left; }
+.group-label { font-size: 15px; font-weight: 600; }
+.group-hint { font-size: 12px; font-weight: 400; color: #64748b; }
 .rule-toggle { padding: 7px 12px; font-size: 13px; }
 .caret { flex: none; width: 14px; color: #64748b; font-size: 12px; }
 .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--group-color); opacity: 0.75; }
@@ -162,6 +288,14 @@ h1 { margin: 0; font-size: 22px; }
 .rule-label { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font-size: 13px; }
 .points { margin: 0 0 4px 34px; padding: 0 0 0 14px; list-style: disc; color: #475569; font-size: 12.5px; line-height: 1.55; }
 .points li { margin: 2px 0; }
+.subgroups { padding: 6px 10px 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+.subgroup { border-left: 2px solid var(--group-color); border-radius: 6px; }
+.subgroup .group-toggle { padding: 8px 10px; }
+.subgroup .group-label { font-size: 13.5px; }
+.items { padding: 8px 14px 10px 26px; display: flex; flex-direction: column; gap: 6px; }
+.item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; }
+.item-name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: #0f172a; }
+.item-desc { color: #64748b; font-size: 12.5px; }
 .hint { margin: 18px 0 0; font-size: 12px; color: #64748b; }
 `.trim();
 
@@ -170,7 +304,7 @@ const DATA = ${json};
 const tree = document.getElementById('tree');
 const carets = [];
 
-function makeToggle(className, label, color) {
+function makeToggle(className, label, color, hint) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'toggle ' + className;
@@ -182,11 +316,25 @@ function makeToggle(className, label, color) {
     const dot = document.createElement('span');
     dot.className = 'dot';
     btn.append(dot);
+    const text = document.createElement('span');
+    text.className = 'group-text';
+    const name = document.createElement('span');
+    name.className = 'group-label';
+    name.textContent = label;
+    text.append(name);
+    if (hint) {
+      const hintEl = document.createElement('span');
+      hintEl.className = 'group-hint';
+      hintEl.textContent = hint;
+      text.append(hintEl);
+    }
+    btn.append(text);
+  } else {
+    const text = document.createElement('span');
+    text.className = 'label';
+    text.textContent = label;
+    btn.append(text);
   }
-  const text = document.createElement('span');
-  text.className = 'label';
-  text.textContent = label;
-  btn.append(text);
   btn.setAttribute('aria-expanded', 'false');
   if (color) btn.style.setProperty('--group-color', color);
   carets.push({ btn, caret });
@@ -202,48 +350,75 @@ function bindToggle(btn, caret, panel) {
   });
 }
 
+function appendRule(panel, rule, color) {
+  const row = document.createElement('div');
+  row.className = 'rule';
+  if (rule.points.length > 0) {
+    const { btn: ruleBtn, caret: ruleCaret } = makeToggle('rule-toggle', rule.title, color);
+    const points = document.createElement('ul');
+    points.className = 'points';
+    points.hidden = true;
+    for (const point of rule.points) {
+      const li = document.createElement('li');
+      li.textContent = point;
+      points.append(li);
+    }
+    bindToggle(ruleBtn, ruleCaret, points);
+    row.append(ruleBtn, points);
+  } else {
+    const label = document.createElement('div');
+    label.className = 'rule-label';
+    label.textContent = rule.title;
+    row.append(label);
+  }
+  panel.append(row);
+}
+
 for (const group of DATA.groups) {
   const section = document.createElement('section');
   section.className = 'group';
   section.style.setProperty('--group-color', group.color);
 
-  const { btn: groupBtn, caret: groupCaret } = makeToggle('group-toggle', group.label, group.color);
-  const rulesPanel = document.createElement('div');
-  rulesPanel.className = 'children rules';
-  rulesPanel.hidden = true;
-  bindToggle(groupBtn, groupCaret, rulesPanel);
+  const { btn: groupBtn, caret: groupCaret } = makeToggle('group-toggle', group.name, group.color, group.hint);
+  const panel = document.createElement('div');
+  panel.className = 'children ' + (group.kind === 'rules' ? 'subgroups' : 'items');
+  panel.hidden = true;
+  bindToggle(groupBtn, groupCaret, panel);
 
-  for (const rule of group.rules) {
-    const row = document.createElement('div');
-    row.className = 'rule';
-
-    if (rule.points.length > 0) {
-      const { btn: ruleBtn, caret: ruleCaret } = makeToggle('rule-toggle', rule.title, group.color);
-      const points = document.createElement('ul');
-      points.className = 'points';
-      points.hidden = true;
-      for (const point of rule.points) {
-        const li = document.createElement('li');
-        li.textContent = point;
-        points.append(li);
-      }
-      bindToggle(ruleBtn, ruleCaret, points);
-      row.append(ruleBtn, points);
-    } else {
-      const label = document.createElement('div');
-      label.className = 'rule-label';
-      label.textContent = rule.title;
-      row.append(label);
+  if (group.kind === 'rules') {
+    for (const sub of group.children) {
+      const subSection = document.createElement('section');
+      subSection.className = 'subgroup';
+      subSection.style.setProperty('--group-color', sub.color);
+      const { btn: subBtn, caret: subCaret } = makeToggle('group-toggle', sub.name, sub.color, sub.hint);
+      const subPanel = document.createElement('div');
+      subPanel.className = 'children rules';
+      subPanel.hidden = true;
+      bindToggle(subBtn, subCaret, subPanel);
+      for (const rule of sub.rules) appendRule(subPanel, rule, sub.color);
+      subSection.append(subBtn, subPanel);
+      panel.append(subSection);
     }
-    rulesPanel.append(row);
+  } else {
+    for (const item of group.items) {
+      const row = document.createElement('div');
+      row.className = 'item';
+      const name = document.createElement('span');
+      name.className = 'item-name';
+      name.textContent = item.name;
+      const desc = document.createElement('span');
+      desc.className = 'item-desc';
+      desc.textContent = item.desc || '（暂无说明）';
+      row.append(name, desc);
+      panel.append(row);
+    }
   }
 
-  section.append(groupBtn, rulesPanel);
+  section.append(groupBtn, panel);
   tree.append(section);
 }
 
 const panels = [...tree.querySelectorAll('.children, .points')];
-const toggles = [...tree.querySelectorAll('.toggle')];
 
 function setAll(expanded) {
   for (const panel of panels) panel.hidden = !expanded;
@@ -277,7 +452,7 @@ ${css}
 </div>
 </header>
 <div id="tree" class="tree"></div>
-<p class="hint">点击分组查看规则，点击规则查看要点。</p>
+<p class="hint">点击分组查看规则/资产条目，点击规则查看要点。</p>
 </main>
 <script>
 ${script}
@@ -297,8 +472,23 @@ for (const name of entries) {
   rules.push(parseRule(name, await readFile(join(rulesDir, name), 'utf8')));
 }
 
-const data = buildData(rules);
+const readmeText = await readFile(join(root, 'README.md'), 'utf8');
+const readme = parseReadme(readmeText);
+const ruleGroups = buildRuleGroups(rules);
+const assetGroups = await buildAssetGroups(readme);
+const ruleBranch = {
+  kind: 'rules',
+  name: '规则（.ai/rules）',
+  label: '规则（.ai/rules）',
+  hint: `${rules.length} 条规则，按主题分为 ${ruleGroups.length} 组，按需读取`,
+  color: '#475569',
+  children: ruleGroups,
+};
+const data = { root: ROOT_LABEL, groups: [ruleBranch, ...assetGroups] };
+
 await mkdir(docsDir, { recursive: true });
 await writeFile(svgFile, renderSvg(data), 'utf8');
 await writeFile(htmlFile, renderHtml(data), 'utf8');
-console.log(`已生成 docs/mindmap.svg 与 docs/mindmap.html：${data.groups.length} 个分组，${rules.length} 条规则`);
+console.log(
+  `已生成 docs/mindmap.svg 与 docs/mindmap.html：1 个规则分支（${ruleGroups.length} 组），${assetGroups.length} 个资产分组，${rules.length} 条规则`,
+);

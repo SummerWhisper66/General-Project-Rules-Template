@@ -9,7 +9,7 @@
 ## 环境要求
 
 - 复制模板到目标项目不需要额外运行时。
-- 只有在本仓库运行自检时需要 Node.js 22（脚本仅使用标准库，无需安装依赖）。
+- 只有在本仓库运行自检时需要 Node.js 22 及以上（脚本仅使用标准库，无需安装依赖）。
 
 ## 三步接入
 
@@ -56,18 +56,16 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 - `NOTICE`：许可证声明和版权归属说明。
 - `.cursor/rules/00-core.mdc`：Cursor 唯一入口，按需读取规则。
 - `scripts/check-rules.mjs`：本仓库自检脚本，不属于接入项目。
-- `scripts/gen-mindmap.mjs`：思维导图生成脚本，规则变更后运行 `node scripts/gen-mindmap.mjs` 更新，不属于接入项目。
-- `docs/mindmap.svg`：规则模板思维导图静态版（仅 7 个分组），由 `scripts/gen-mindmap.mjs` 生成。
+- `scripts/gen-mindmap.mjs`：思维导图生成脚本，仓库内容变更后运行 `node scripts/gen-mindmap.mjs` 更新，不属于接入项目。
+- `docs/mindmap.svg`：整仓库思维导图静态版（顶层 7 个分支：规则 + 6 类资产），由 `scripts/gen-mindmap.mjs` 生成。
 - `docs/mindmap.html`：规则模板思维导图交互版（点击展开规则与要点），同样由 `scripts/gen-mindmap.mjs` 生成。
 - `.github/workflows/rules-check.yml`：本仓库 CI。
 - 以 `code.` 开头的文件：本模板仓库保留的配置样例；接入项目转换后删除。
 
 ## 常见问题
 
-- **自检提示规则编号不在索引中**：在 `CLAUDE.md` 的按需索引补上编号，再运行自检。
-- **自检提示超过 45 行**：拆到同主题规则文件，不要删除规则来通过检查。
 - **Cursor 没有读取某条规则**：确认 `.cursor/rules/00-core.mdc` 存在，且目标项目能读取 `.ai/rules/`；不要恢复逐规则 `.mdc` 壳。
-- **没有 Node.js 22**：安装后运行自检；不要在未执行检查时声称通过。
+- **没有 Node.js 或版本低于 22**：安装 Node.js 22 及以上后运行自检；不要在未执行检查时声称通过。
 
 ## 许可证
 
