@@ -66,6 +66,7 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 
 - **Cursor 没有读取某条规则**：确认 `.cursor/rules/00-core.mdc` 存在，且目标项目能读取 `.ai/rules/`；不要恢复逐规则 `.mdc` 壳。
 - **没有 Node.js 或版本低于 22**：安装 Node.js 22 及以上后运行自检；不要在未执行检查时声称通过。
+- **想给某个子代理指定模型**：编辑 `.claude/agents/<name>.md`，在 frontmatter 的 `tools:` 后加一行 `model: opus`（可选 `sonnet` / `opus` / `haiku` / `fable` / `inherit` 或完整模型 ID，如 `claude-opus-5-6`）。不写或填 `inherit` 跟随主会话；字段名必须为 `model`，写错会被静默忽略。全局设置可用 `.claude/settings.json` 的 `env.CLAUDE_CODE_SUBAGENT_MODEL`，但会被 frontmatter 中的 `model` 覆盖。
 
 ## 许可证
 
