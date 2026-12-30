@@ -69,6 +69,8 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 - **想给某个子代理指定模型**：编辑 `.claude/agents/<name>.md`，在 frontmatter 的 `tools:` 后加一行 `model: opus`（可选 `sonnet` / `opus` / `haiku` / `fable` / `inherit` 或完整模型 ID，如 `claude-opus-5-6`）。不写或填 `inherit` 跟随主会话；字段名必须为 `model`，写错会被静默忽略。全局设置可用 `.claude/settings.json` 的 `env.CLAUDE_CODE_SUBAGENT_MODEL`，但会被 frontmatter 中的 `model` 覆盖。
 - **把 `code.*` 复制进了目标项目却忘记改名**：规则 90 要求 AI 助手发现后按 `.ai/templates/config-examples.md` 的清单主动转换或合并为真实配置，验证后删除全部 `code.*`；交付前按规则 45 复核无遗留。
 - **目标项目没有版权信息**：规则 43 要求 AI 助手在 `COPYRIGHT` 缺失时按 `.ai/templates/copyright.txt` 用实际年份和版权所有者创建，所有者未知时先询问用户，不写入模板作者；不要复制本模板仓库的 `COPYRIGHT`。
+- **子代理在当前工具中不可用或不适用**：当前工具不支持子代理（如 Cursor）、项目未复制 `.claude/agents/`、`01-project.md` 声明不适用或子代理执行失败时，按 90 由主代理按同一检查项自检，并在交付输出明示「降级：<子代理> 未执行，原因…」与未验证项；主代理也无法完成时停下询问用户。
+- **Agent/Skill 定义已过时或与规则冲突**：以 `.ai/rules/` 与 `01-project.md` 为准并向用户报告；同一 PR 更新定义，不能立即更新时按 46 登记 `docs/tech-debt.md` 并按 43 写入 `docs/notes.md`；无匹配 Skill 时按规则正常执行，不强行套用。
 
 ## 许可证
 

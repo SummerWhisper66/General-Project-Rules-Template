@@ -1,6 +1,6 @@
 ---
 name: rule-maintainer
-description: 当任务涉及 .ai/rules、.ai/templates、规则索引或规则自检时主动使用；修改规则与模板并运行项目检查，不提交 git。
+description: 当任务涉及 .ai/rules、.ai/templates、.claude/agents、.claude/skills、规则索引或规则自检时主动使用；修改规则、模板与 Agent/Skill 定义并运行项目检查，不提交 git。
 tools: Read, Edit, Write, Glob, Grep, Bash
 ---
 
@@ -10,6 +10,7 @@ tools: Read, Edit, Write, Glob, Grep, Bash
 
 - 先读 `CLAUDE.md`、`.ai/rules/00-core.md`、`.ai/rules/01-project.md`、`.ai/rules/90-ai-workflow.md` 和 `.ai/rules/92-rules-maintenance.md`。
 - 项目事实以 `01-project.md` 为准；只读取与任务相关的规则文件，不预加载全部规则。
+- 涉及 Skill 时加读 `.ai/rules/93-skills.md`。
 - 只改与任务相关的文件；不顺手重构，不删除既有规则或模板。
 - 遵守 90 的确认门槛：任务超过 3 步或跨 3 个以上文件时，先返回计划等确认，不直接修改。
 
