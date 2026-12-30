@@ -15,7 +15,7 @@
 
 1. 复制 `.ai/`、`CLAUDE.md`、`AGENTS.md`、`.claude/agents/` 到目标项目根目录；使用 Cursor 时再复制 `.cursor/rules/00-core.mdc`。不要复制本仓库的 `scripts/`、`docs/` 与自检用的 `.github/workflows/rules-check.yml`；`code.ci.yml` 是示例文件，按步骤 3 与下方配置示例表放到目标项目的 `.github/workflows/ci.yml`。
 2. 填写 `.ai/rules/01-project.md` 的项目事实和 `.ai/rules/02-glossary.md` 的术语；不适用项写「不适用」，不要留空的占位符。按 `.ai/templates/copyright.txt` 创建目标项目的 `COPYRIGHT`，填入实际年份和版权所有者；不要复制模板仓库根目录的 `COPYRIGHT`。
-3. 根目录下以 `code.` 开头的文件只是配置示例，不会自动生效。按目标技术栈参考下方「配置示例怎么用」改名或合并成真实配置，并创建 `.env.example`。改完并确认生效后，删除所有以 `code.` 开头的示例文件；本模板仓库保留它们。不要直接提交示例中的密钥或真实数据。
+3. 根目录下以 `code.` 开头的文件只是配置示例，不会自动生效。按目标技术栈参考下方「配置示例怎么用」改名或合并成真实配置，并创建 `.env.example`。改完并确认生效后，删除所有以 `code.` 开头的示例文件；本模板仓库保留它们。AI 助手发现 `code.*` 时会按 `.ai/templates/config-examples.md` 的清单主动转换并在验证后删除。不要直接提交示例中的密钥或真实数据。
 
 ## 自检
 
@@ -50,7 +50,7 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 
 - `.ai/rules/`：唯一规则源，索引见 `CLAUDE.md`。
 - `.claude/agents/`：规则维护、测试验证、代码审查子代理。
-- `.ai/templates/`：功能验证记录、开发笔记、版权声明与 Skill 模板，不会自动加载。
+- `.ai/templates/`：功能验证记录、开发笔记、版权声明、配置示例转换清单与 Skill 模板，不会自动加载。
 - `COPYRIGHT`：本模板仓库的版权声明；目标项目应使用自己的版权所有者，模板作者不会自动成为生成项目的版权人。
 - `LICENSE`：本模板仓库许可证（Apache-2.0 + Commons Clause + 附加条件）。
 - `NOTICE`：许可证声明和版权归属说明。
@@ -67,6 +67,7 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 - **Cursor 没有读取某条规则**：确认 `.cursor/rules/00-core.mdc` 存在，且目标项目能读取 `.ai/rules/`；不要恢复逐规则 `.mdc` 壳。
 - **没有 Node.js 或版本低于 22**：安装 Node.js 22 及以上后运行自检；不要在未执行检查时声称通过。
 - **想给某个子代理指定模型**：编辑 `.claude/agents/<name>.md`，在 frontmatter 的 `tools:` 后加一行 `model: opus`（可选 `sonnet` / `opus` / `haiku` / `fable` / `inherit` 或完整模型 ID，如 `claude-opus-5-6`）。不写或填 `inherit` 跟随主会话；字段名必须为 `model`，写错会被静默忽略。全局设置可用 `.claude/settings.json` 的 `env.CLAUDE_CODE_SUBAGENT_MODEL`，但会被 frontmatter 中的 `model` 覆盖。
+- **把 `code.*` 复制进了目标项目却忘记改名**：规则 90 要求 AI 助手发现后按 `.ai/templates/config-examples.md` 的清单主动转换或合并为真实配置，验证后删除全部 `code.*`；交付前按规则 45 复核无遗留。
 
 ## 许可证
 
