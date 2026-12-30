@@ -68,6 +68,7 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 - **没有 Node.js 或版本低于 22**：安装 Node.js 22 及以上后运行自检；不要在未执行检查时声称通过。
 - **想给某个子代理指定模型**：编辑 `.claude/agents/<name>.md`，在 frontmatter 的 `tools:` 后加一行 `model: opus`（可选 `sonnet` / `opus` / `haiku` / `fable` / `inherit` 或完整模型 ID，如 `claude-opus-5-6`）。不写或填 `inherit` 跟随主会话；字段名必须为 `model`，写错会被静默忽略。全局设置可用 `.claude/settings.json` 的 `env.CLAUDE_CODE_SUBAGENT_MODEL`，但会被 frontmatter 中的 `model` 覆盖。
 - **把 `code.*` 复制进了目标项目却忘记改名**：规则 90 要求 AI 助手发现后按 `.ai/templates/config-examples.md` 的清单主动转换或合并为真实配置，验证后删除全部 `code.*`；交付前按规则 45 复核无遗留。
+- **目标项目没有版权信息**：规则 90 要求 AI 助手在 `COPYRIGHT` 缺失时按 `.ai/templates/copyright.txt` 用实际年份和版权所有者创建，所有者未知时先询问用户，不写入模板作者；不要复制本模板仓库的 `COPYRIGHT`。
 
 ## 许可证
 
