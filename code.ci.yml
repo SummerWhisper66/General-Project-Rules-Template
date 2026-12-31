@@ -1,7 +1,10 @@
 # CI 配置示例：复制为 .github/workflows/ci.yml 并删除本示例文件。
 # 本示例只含质量门禁，部署、回滚与发布验证见规则 42。
-# Python 项目：移除 pnpm/Node 步骤，改用 actions/setup-python@v5（python-version 3.12）
-# + uv sync --frozen + uv run ruff check . + uv run pytest（依赖用 uv 锁定，见规则 51），矩阵与权限保持不变。
+# install 前由 .env.example 生成 .env 并切换为 test 环境，install 后执行 env:check，在全新 runner 上验证 README 复现链路（见规则 13、42）。
+# 集成测试需要数据库/缓存时，在 job 的 services: 启动临时容器（仅 ubuntu-latest 支持容器服务，Windows 用 mock 或按条件执行）；
+# 迁移/种子在 services 就绪后执行（见规则 14、23、42）。
+# Python 项目：移除 pnpm/Node 步骤，先安装 uv（如 astral-sh/setup-uv 或 pipx），改用 actions/setup-python@v5（python-version 3.12）
+# + uv sync --frozen + uv run ruff check . + uv run mypy .（或 pyright）+ uv run pytest，并执行启动时 config 校验（依赖用 uv 锁定，见规则 51），矩阵与权限保持不变。
 name: CI
 
 on:
@@ -20,14 +23,19 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      # pnpm 版本由 package.json 的 packageManager 决定，不在此处重复指定
       - uses: pnpm/action-setup@v4
-        with:
-          version: 9
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+      - name: 由 .env.example 生成 .env 并切换为 test 环境
+        shell: bash
+        run: |
+          cp .env.example .env
+          sed -i 's/^APP_ENV=.*/APP_ENV=test/' .env
       - run: pnpm install --frozen-lockfile
+      - run: pnpm env:check
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

@@ -19,6 +19,11 @@
 | `code.gitattributes` | `.gitattributes` | 改名，按项目需要调整二进制与换行规则 | `git check-attr text -- <文件>` 抽查 |
 | `code.gitignore` | `.gitignore` | 合并进现有文件并保留项目产物目录，不覆盖 | `git check-ignore -v <产物路径>` 抽查 |
 | `code.ini` | `.editorconfig` | 改名或合并进现有配置 | 编辑器或格式化工具按配置格式化 |
-| `code.jsonc` | `package.json` 的 `scripts` | 只合并脚本片段，按 01 调整命令，不整文件覆盖 | 逐个运行合并后的脚本 |
+| `code.jsonc` | `package.json` 的 `scripts`、`engines`、`packageManager` | 只合并 `scripts`、`engines.node` 与 `packageManager` 片段，按 01 调整命令与版本，不整文件覆盖 | 逐个运行合并后的脚本；先合并 engines.node 再运行 env:check |
 | `code.pre-commit-config.yaml` | `.pre-commit-config.yaml` | 改名，按项目需要调整 hook 版本 | 运行 `pre-commit run --all-files` |
 | `code.ci.yml` | `.github/workflows/ci.yml` | 改名，按 01 调整命令，部署见 42 | CI 工作流实际通过 |
+| `code.env.example` | `.env.example` | 改名并按项目替换键名、注释与安全默认值，不写真实密钥 | 复制为 `.env` 后运行 `pnpm env:check`（Python 项目改为启动 config 模块校验） |
+| `code.docker-compose.yml` | `infra/docker-compose.yml` | 仅确有外部服务时使用，按 01 固定主版本与端口并删除不需要的服务 | `docker compose -f infra/docker-compose.yml config` 且服务 healthcheck 通过 |
+| `code.check-env.mjs` | `scripts/check-env.mjs` | 改名，按 01 调整检查项 | 依赖 package.json 已合并 `engines.node`；`pnpm env:check` 通过，删除 `.env` 中任一键后失败退出 |
+
+Python 项目不复制 `code.check-env.mjs`，改用 config 模块的 pydantic 启动校验（见 14、51），例如 `uv run python -m <入口>` 能启动并校验通过。

@@ -9,7 +9,7 @@
 ## 环境要求
 
 - 复制模板到目标项目不需要额外运行时。
-- 只有在本仓库运行自检时需要 Node.js 22 及以上（脚本仅使用标准库，无需安装依赖）。
+- 只有在本仓库运行自检时需要 Node.js 22 及以上（从 nodejs.org 或系统包管理器安装；脚本仅使用标准库，无需安装依赖）。
 
 ## 三步接入
 
@@ -40,9 +40,12 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 | `code.gitattributes` | `.gitattributes` | 换行与二进制规则 |
 | `code.gitignore` | `.gitignore` | 补充目标项目产物目录 |
 | `code.ini` | `.editorconfig` | 编辑器格式约定 |
-| `code.jsonc` | `package.json` 的脚本片段 | 合并现有脚本，不整文件覆盖 |
+| `code.jsonc` | `package.json` 的 scripts、engines、packageManager 片段 | 合并现有片段，不整文件覆盖；engines 与 01 运行时版本一致 |
 | `code.pre-commit-config.yaml` | `.pre-commit-config.yaml` | 按需调整 hook 版本 |
 | `code.ci.yml` | `.github/workflows/ci.yml` | 质量门禁（install/lint/typecheck/test/build）；按 01-project.md 调整命令，部署见规则 42 |
+| `code.env.example` | `.env.example` | 改名并按项目替换键名、注释与安全默认值，不写真实密钥 |
+| `code.docker-compose.yml` | `infra/docker-compose.yml` | 仅确有外部服务时使用；按 01 固定主版本与端口并删除不需要的服务 |
+| `code.check-env.mjs` | `scripts/check-env.mjs` | 改名并按 01 调整检查项；对应 `code.jsonc` 的 `env:check` |
 
 处理完后，目标项目只保留真实配置，不应再有任何以 `code.` 开头的示例文件；本模板仓库保留这些文件作为样例。
 
@@ -50,7 +53,7 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 
 - `.ai/rules/`：唯一规则源，索引见 `CLAUDE.md`。
 - `.claude/agents/`：规则维护、测试验证、代码审查子代理。
-- `.ai/templates/`：功能验证记录、开发笔记、版权声明、配置示例转换清单与 Skill 模板，不会自动加载。
+- `.ai/templates/`：功能验证记录、复现验证记录、开发笔记、版权声明、配置示例转换清单与 Skill 模板，不会自动加载。
 - `COPYRIGHT`：本模板仓库的版权声明；目标项目应使用自己的版权所有者，模板作者不会自动成为生成项目的版权人。
 - `LICENSE`：本模板仓库许可证（Apache-2.0 + Commons Clause + 附加条件）。
 - `NOTICE`：许可证声明和版权归属说明。
@@ -71,6 +74,7 @@ CI 在 Ubuntu 与 Windows 上运行同一命令。检查项以脚本输出为准
 - **目标项目没有版权信息**：规则 43 要求 AI 助手在 `COPYRIGHT` 缺失时按 `.ai/templates/copyright.txt` 用实际年份和版权所有者创建，所有者未知时先询问用户，不写入模板作者；不要复制本模板仓库的 `COPYRIGHT`。
 - **子代理在当前工具中不可用或不适用**：当前工具不支持子代理（如 Cursor）、项目未复制 `.claude/agents/`、`01-project.md` 声明不适用或子代理执行失败时，按 90 由主代理按同一检查项自检，并在交付输出明示「降级：<子代理> 未执行，原因…」与未验证项；主代理也无法完成时停下询问用户。
 - **Agent/Skill 定义已过时或与规则冲突**：以 `.ai/rules/` 与 `01-project.md` 为准并向用户报告；同一 PR 更新定义，不能立即更新时按 46 登记 `docs/tech-debt.md` 并按 43 写入 `docs/notes.md`；无匹配 Skill 时按规则正常执行，不强行套用。
+- **他人 clone 后缺环境或密钥**：仓库只入库 `.env.example`、运行时版本、lockfile 与外部服务定义；开发密钥/第三方账号按 13、14 在 README 写明获取方式或本地替代；首次交付或改动运行环境后在全新环境按 README 执行，按 `.ai/templates/reproducibility.md` 模板记录并入交付说明。
 
 ## 许可证
 

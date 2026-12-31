@@ -1,0 +1,37 @@
+# infra/docker-compose.yml 示例：仅项目确有外部服务时复制到 infra/docker-compose.yml。
+# 按 01-project.md 固定主版本与端口，并删除不需要的服务；禁止写入主机绝对路径。
+# 版本与端口必须与 01-project.md、.env.example 保持一致；CI 启动临时服务时与其保持一致。
+# 启动：docker compose -f infra/docker-compose.yml up -d
+# 停止：docker compose -f infra/docker-compose.yml down
+services:
+  postgres:
+    image: postgres:16.4
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7.4
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:
